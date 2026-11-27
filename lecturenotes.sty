@@ -319,7 +319,9 @@
 
 % Commands for vectors
 \renewcommand{\vec}[1]{
+    \saveexpandmode\noexpandarg
     \StrCut{#1}{_}\firstpart\secondpart
+    \restoreexpandmode
     \boldsymbol{\firstpart}_{\secondpart}
 }
 
