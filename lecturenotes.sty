@@ -21,6 +21,7 @@
 \RequirePackage{etoolbox} % Extra things for dealing with environment arguments
 \RequirePackage{xstring} % String manipulation for vec renewcommand
 \RequirePackage{changepage} % Indented environments
+\RequirePackage{shellesc} % Shell commands, used to create the tikz/ directory
 
 % Counters for environments
 \newcounter{theorem}\counterwithin{theorem}{chapter}
@@ -303,6 +304,36 @@
         \hyperref[#1]{Equation~\ref{#1}}%
     \endgroup
 }
+
+% TikZ externalisation. Opt-in per course: put \externalisefigures in the
+% preamble of Main.tex. Compiled figures are cached in tikz/ next to Main.tex,
+% so compiling requires -shell-escape. TeX cannot create directories, so
+% tikz/ is made with a shell command (mkdir works on Windows and Linux; it
+% just prints a harmless error if tikz/ already exists).
+\newcommand{\externalisefigures}{%
+    \ShellEscape{mkdir tikz}%
+    \tikzexternalize[prefix=tikz/]%
+}
+\@onlypreamble\externalisefigures
+
+% \tikzpicname{Name}: put before a tikzpicture. Names the externalised file
+% tikz/Name.pdf and, inside a figure environment, adds \label{figName} at the
+% end of the figure (after \caption, so the label gets the figure number).
+% Outside a figure it only sets the file name. Safe to use without
+% \externalisefigures.
+\newcommand*{\lecturenotes@figlabels}{}
+\newcommand{\tikzpicname}[1]{%
+    \tikzsetnextfilename{#1}%
+    \ifx\@captype\@undefined\else
+        \xappto\lecturenotes@figlabels{\noexpand\label{fig\unexpanded{#1}}}%
+    \fi
+}
+\newcommand*{\lecturenotes@placefiglabels}{%
+    \lecturenotes@figlabels
+    \gdef\lecturenotes@figlabels{}%
+}
+\AtEndEnvironment{figure}{\lecturenotes@placefiglabels}
+\AtEndEnvironment{figure*}{\lecturenotes@placefiglabels}
 \makeatother
 
 % Useful characters

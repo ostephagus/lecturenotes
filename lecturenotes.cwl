@@ -65,3 +65,7 @@
 \lcm{arguments}#m
 
 \subsetselect{element}{condition}#m
+
+% TikZ externalisation
+\externalisefigures#p
+\tikzpicname{name}
