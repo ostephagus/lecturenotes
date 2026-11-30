@@ -336,9 +336,9 @@
 \AtEndEnvironment{figure*}{\lecturenotes@placefiglabels}
 \makeatother
 
-% Useful characters
-\newcommand{\contradiction}{\tikz[baseline, x=0.22em, y=0.22em, line width=0.032em]\draw (0,2.83)--(2.83,0) (0.71,3.54)--(3.54,0.71) (0,0.71)--(2.83,3.54) (0.71,0)--(3.54,2.83);}
-\newcommand{\tick}{\tikz\fill[scale=0.4](0,.35) -- (.25,0) -- (1,.7) -- (.25,.15) -- cycle;} 
+% Useful characters (drawn inline, so never externalised)
+\newcommand{\contradiction}{\tikzset{external/export next=false}\tikz[baseline, x=0.22em, y=0.22em, line width=0.032em]\draw (0,2.83)--(2.83,0) (0.71,3.54)--(3.54,0.71) (0,0.71)--(2.83,3.54) (0.71,0)--(3.54,2.83);}
+\newcommand{\tick}{\tikzset{external/export next=false}\tikz\fill[scale=0.4](0,.35) -- (.25,0) -- (1,.7) -- (.25,.15) -- cycle;} 
 \newcommand{\cross}{$\times$}
 
 % Blackboard bold characters (sets)
