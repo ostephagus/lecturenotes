@@ -374,4 +374,77 @@
 % Page dimensions TODO: consider changing to geometry package
 \setlength{\headheight}{13.6pt}
 \setlength{\topmargin}{-1.6pt}
+
+% Page header: chapter title on the left, "<part> <course> Notes" on the right.
+% A chapter title too wide to sit next to the course name is shrunk to fit (not
+% below half size), and a warning is given at its \chapter or \chaptermark.
+% Fix the warning with \chaptermark{Short title} directly after \chapter.
+\RequirePackage{graphicx}
+\makeatletter
+\newsavebox{\ln@hdrleft}
+\newsavebox{\ln@hdrright}
+\newlength{\ln@hdrgap}
+\setlength{\ln@hdrgap}{1em}
+\newlength{\ln@hdravail}
+\newcount\ln@hdrratio
+\newcommand{\lnheaderright}{\degreepart~\course~Notes}
+\newif\ifln@hdrpending
+\def\ln@warnheader{%
+    \PackageWarningNoLine{lecturenotes}{Chapter title "\ln@chaptitle" is too long for the page header\MessageBreak
+        next to "\lnheaderright". Add \string\chaptermark{Short title}\MessageBreak
+        after \string\chapter, on input line \ln@chapline}}
+% Record the title and line, then measure it as it will appear in the header
+\def\ln@measuretitle#1{%
+    \gdef\ln@chaptitle{#1}%
+    \xdef\ln@chapline{\the\inputlineno}%
+    \sbox{\ln@hdrleft}{\ifnum\c@secnumdepth>\m@ne\@chapapp\ \thechapter. \ \fi#1}%
+    \sbox{\ln@hdrright}{\lnheaderright}%
+    \setlength{\ln@hdravail}{\dimexpr\headwidth-\wd\ln@hdrright-\ln@hdrgap\relax}}
+% \chapter calls \chaptermark itself. Hold that warning back until we know
+% whether the user overrides the title with their own \chaptermark.
+\def\ln@afterchapter{\ifln@hdrpending\expandafter\ln@checknext\fi}
+\def\ln@checknext{%
+    \global\ln@hdrpendingfalse
+    \@ifnextchar\chaptermark{}{\ln@warnheader}}
+\AtBeginDocument{%
+    \let\ln@origchaptermark\chaptermark
+    \def\ln@autochaptermark#1{%
+        \ln@origchaptermark{#1}%
+        \ln@measuretitle{#1}%
+        \ifdim\wd\ln@hdrleft>\ln@hdravail\global\ln@hdrpendingtrue\fi}%
+    \renewcommand{\chaptermark}[1]{%
+        \ln@origchaptermark{#1}%
+        \ln@measuretitle{#1}%
+        \ifdim\wd\ln@hdrleft>\ln@hdravail\ln@warnheader\fi}%
+    % hyperref and nameref wrap \@chapter, leaving its body in \NR@chapter.
+    % \makeatletter is needed here for etoolbox to be able to patch.
+    \makeatletter
+    \ifdefined\NR@chapter
+        \expandafter\ln@patchchapter\expandafter\NR@chapter
+    \else
+        \expandafter\ln@patchchapter\expandafter\@chapter
+    \fi
+    \makeatother}
+\def\ln@patchchapter#1{%
+    \patchcmd{#1}{\chaptermark}{\ln@autochaptermark}%
+        {\apptocmd{#1}{\ln@afterchapter}{}{}}%
+        {\PackageWarningNoLine{lecturenotes}{Could not patch \string\chapter; long header titles will not be reported}}}
+\newcommand{\lnheaderleft}{%
+    \sbox{\ln@hdrleft}{\nouppercase{\leftmark}}%
+    \sbox{\ln@hdrright}{\lnheaderright}%
+    \setlength{\ln@hdravail}{\dimexpr\headwidth-\wd\ln@hdrright-\ln@hdrgap\relax}%
+    \ifdim\wd\ln@hdrleft>\ln@hdravail
+        \ln@hdrratio=\numexpr\ln@hdravail*1000/\wd\ln@hdrleft\relax
+        \ifnum\ln@hdrratio<500 \ln@hdrratio=500 \fi
+        \scalebox{0.\number\ln@hdrratio}{\usebox{\ln@hdrleft}}%
+    \else
+        \usebox{\ln@hdrleft}%
+    \fi
+}
+\newcommand{\setlectureheader}{%
+    \fancyhead{}%
+    \fancyhead[L]{\lnheaderleft}%
+    \fancyhead[R]{\lnheaderright}%
+}
+\makeatother
 \endinput
