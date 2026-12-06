@@ -1,0 +1,94 @@
+{
+  "deps": [
+    { "name": "graphicx" },
+    { "name": "datetime2" },
+    { "name": "amsmath" },
+    { "name": "amsfonts" },
+    { "name": "amssymb" },
+    { "name": "babel" },
+    { "name": "fancyhdr" },
+    { "name": "tikz" },
+    { "name": "tikz-3dplot" },
+    { "name": "pgfplots" },
+    { "name": "hyperref" },
+    { "name": "subfiles" },
+    { "name": "tabularx" },
+    { "name": "framed" },
+    { "name": "xcolor" },
+    { "name": "etoolbox" },
+    { "name": "xstring" },
+    { "name": "changepage" },
+    { "name": "shellesc" }
+  ],
+  "macros": [
+    { "name": "proofend" },
+    { "name": "induction", "arg": { "format": "{}{}{}{}{}{}", "snippet": "induction{${1:base case number}}{${2:base case text}}{${3:assumption number}}{${4:assumption text}}{${5:inductive step number}}{${6:inductive proof}}" } },
+    { "name": "nonexaminablesection", "arg": { "format": "{}", "snippet": "nonexaminablesection{${1:section title}}" } },
+    { "name": "nonexaminablesubsection", "arg": { "format": "{}", "snippet": "nonexaminablesubsection{${1:subsection title}}" } },
+
+    { "name": "thmref", "arg": { "format": "{}", "snippet": "thmref{${1:label}}" } },
+    { "name": "Thmref", "arg": { "format": "{}", "snippet": "Thmref{${1:label}}" } },
+    { "name": "eqnref", "arg": { "format": "{}", "snippet": "eqnref{${1:label}}" } },
+    { "name": "Eqnref", "arg": { "format": "{}", "snippet": "Eqnref{${1:label}}" } },
+
+    { "name": "contradiction" },
+    { "name": "tick" },
+    { "name": "cross" },
+
+    { "name": "N" },
+    { "name": "Z" },
+    { "name": "Q" },
+    { "name": "R" },
+    { "name": "C" },
+
+    { "name": "dotprod", "arg": { "format": "{}{}", "snippet": "dotprod{${1:first vector}}{${2:second vector}}" } },
+    { "name": "innerprod", "arg": { "format": "{}{}", "snippet": "innerprod{${1:first vector}}{${2:second vector}}" } },
+    { "name": "nrm", "arg": { "format": "{}", "snippet": "nrm{${1:vector}}" } },
+    { "name": "subsetselect", "arg": { "format": "{}{}", "snippet": "subsetselect{${1:element}}{${2:condition}}" } },
+
+    { "name": "im" },
+    { "name": "hcf" },
+    { "name": "lcm" },
+
+    { "name": "externalisefigures" },
+    { "name": "tikzpicname", "arg": { "format": "{}", "snippet": "tikzpicname{${1:name}}" } },
+    { "name": "setlectureheader" },
+    { "name": "lnheaderleft" },
+    { "name": "lnheaderright" }
+  ],
+  "envs": [
+    { "name": "leftbartext" },
+    { "name": "theoremlike", "arg": { "format": "{}", "snippet": "{${1:theorem type}}" } },
+    { "name": "theoremlike", "arg": { "format": "[]{}", "snippet": "[${1:caption}]{${2:theorem type}}" } },
+    { "name": "indentenvironment" },
+    { "name": "indentenvironment", "arg": { "format": "[]", "snippet": "[${1:indent amount}]" } },
+
+    { "name": "theorem" },
+    { "name": "theorem", "arg": { "format": "[]", "snippet": "[${1:caption}]" } },
+    { "name": "proposition" },
+    { "name": "proposition", "arg": { "format": "[]", "snippet": "[${1:caption}]" } },
+    { "name": "lemma" },
+    { "name": "lemma", "arg": { "format": "[]", "snippet": "[${1:caption}]" } },
+    { "name": "corollary" },
+    { "name": "corollary", "arg": { "format": "[]", "snippet": "[${1:caption}]" } },
+    { "name": "proof" },
+    { "name": "proof", "arg": { "format": "[]", "snippet": "[${1:caption}]" } },
+    { "name": "example" },
+    { "name": "example", "arg": { "format": "[]", "snippet": "[${1:caption}]" } },
+    { "name": "definition", "arg": { "format": "{}", "snippet": "{${1:phrase}}" } },
+    { "name": "warning" },
+
+    { "name": "examples", "arg": { "format": "{}", "snippet": "{${1:introductory text}}" } },
+    { "name": "examples", "arg": { "format": "[]{}", "snippet": "[${1:caption}]{${2:introductory text}}" } },
+    { "name": "propositions", "arg": { "format": "{}", "snippet": "{${1:introductory text}}" } },
+    { "name": "propositions", "arg": { "format": "[]{}", "snippet": "[${1:caption}]{${2:introductory text}}" } },
+
+    { "name": "case", "arg": { "format": "{}", "snippet": "{${1:condition}}" } },
+    { "name": "proofdirection", "arg": { "format": "{}{}", "snippet": "{${1:arrow}}{${2:assumption}}" } },
+    { "name": "subproof", "arg": { "format": "{}", "snippet": "{${1:claim}}" } },
+    { "name": "remark" },
+    { "name": "remarks" }
+  ],
+  "keys": {},
+  "args": []
+}
