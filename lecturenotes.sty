@@ -51,22 +51,105 @@
     \endMakeFramed
 }
 \makeatletter
+% Like leftbartext, but with an underlined heading above the bar. The heading is
+% drawn by the frame command (as framed.sty recommends), so a page break can
+% never separate it from the start of the body.
+% #1: heading, e.g. Theorem 1.1. #2: optional name, shown in brackets.
+\newenvironment{ln@titledbar}[2]
+{
+    \def\ln@heading{#1}%
+    \def\ln@name{#2}%
+    % Remember the current margins so the heading is indented as normal text is
+    \edef\ln@titlewidth{\the\hsize}%
+    \edef\ln@titleleft{\the\@totalleftmargin}%
+    \edef\ln@titleright{\the\dimexpr\hsize-\linewidth-\@totalleftmargin\relax}%
+    \def\ln@bar##1{{\color{leftbarcolor}\vrule width 1pt}\hspace{0.5em}##1}%
+    % Unbroken box, or first part of a split box: heading and bar
+    \def\FrameCommand##1{\vbox{%
+        \hbox to\z@{\ln@titlebox\hss}% Zero width: framed measures the bar only
+        \nointerlineskip
+        \hbox{\ln@bar{##1}}}}%
+    \let\FirstFrameCommand\FrameCommand
+    % Continuation on later pages: bar only
+    \def\MidFrameCommand{\ln@bar}%
+    \let\LastFrameCommand\MidFrameCommand
+    \MakeFramed{\advance\hsize-\width \FrameRestore}%
+    \ln@keepwithlist
+}
+{
+    \vspace{0.5em} % Extend bar downwards
+    \endMakeFramed
+}
+\newcommand{\ln@titlebox}{%
+    \vbox{%
+        \hsize\ln@titlewidth
+        \leftskip\ln@titleleft
+        \rightskip\ln@titleright
+        \parskip\z@
+        \noindent
+        \vrule width\z@ height\ht\strutbox depth\z@
+        \ln@anchor
+        \underline{\textbf{\ln@heading}\ifdefempty{\ln@name}{}{ (\ln@name)}:}\par
+        \ifdefempty{\ln@name}{}{\vskip 0.2em}%
+    }%
+}
+\newcommand*{\ln@anchor}{}
+% \refstepcounter, but leaving the hyperlink target to be placed in the heading
+% (by \ln@anchor), so that links go to the page the heading ends up on.
+\newcommand{\ln@refstepcounter}[1]{%
+    \let\ln@savedanchorstart\hyper@anchorstart
+    \let\ln@savedanchorend\hyper@anchorend
+    \let\hyper@anchorstart\@gobble
+    \let\hyper@anchorend\relax
+    \refstepcounter{#1}%
+    \let\hyper@anchorstart\ln@savedanchorstart
+    \let\hyper@anchorend\ln@savedanchorend
+    \edef\ln@anchorname{\@currentHref}%
+    \def\ln@anchor{\Hy@raisedlink{\hyper@anchorstart{\ln@anchorname}\hyper@anchorend}}%
+}
+
+% Forbid a page break just before the next list, so that a heading or
+% introduction is not left behind. The normal penalty comes back at the second
+% \item. (LaTeX adds the penalty at the first \item, not at \begin{list}.)
+\newcommand{\ln@keepwithlist}{%
+    \ifnum\@beginparpenalty<\@M
+        \edef\ln@restorepenalty{\@beginparpenalty\the\@beginparpenalty\relax}%
+        \@beginparpenalty\@M
+    \fi
+    % Save the real \item, unless it has already been replaced (nested use)
+    \ifx\item\ln@firstitem\else\ifx\item\ln@seconditem\else
+        \let\ln@item\item
+    \fi\fi
+    \let\item\ln@firstitem
+}
+\def\ln@firstitem{\let\item\ln@seconditem\ln@item}
+\def\ln@seconditem{\ln@restorepenalty\let\item\ln@item\item}
+% End the paragraph. If it was an empty line (e.g. a proof that starts straight
+% into a case), forbid a page break after it.
+\newcommand{\ln@parkeepempty}{%
+    \par
+    \ifinner\ifdim\@totalleftmargin=\z@
+        \setbox\z@\lastbox
+        \ifvoid\z@\else
+            \setbox\tw@\hbox{\unhcopy\z@}%
+            \nointerlineskip\box\z@
+            \ifdim\wd\tw@=\z@\nobreak\fi
+        \fi
+    \fi\fi
+}
+
 % Define a template environment for theorem, proposition, etc.
 \newenvironment{theoremlike}[2][]
 {
-    \refstepcounter{theorem} % Increment the theorem counter
+    \ln@refstepcounter{theorem}% Increment the theorem counter
     \par\medskip
-    \noindent
-    \underline{\textbf{#2 \thetheorem}\ifstrempty{#1}{}{ (#1)}:}
-    \ifstrempty{#1}{}{\vspace{0.2em}}
-    
-
-    \protected@edef\@currentlabelname{#2\LABELSEP#1}
-    \begin{leftbartext} % Add a black bar on the left
+    \protected@edef\@currentlabelname{#2\LABELSEP#1}%
+    \edef\ln@number{\thetheorem}%
+    \begin{ln@titledbar}{#2 \ln@number}{#1}% Heading, and a black bar on the left
         \noindent
 }
 {
-    \end{leftbartext}
+    \end{ln@titledbar}
     \vspace{-1.2em} % Ensure that the bottom line aligns with left line
     \noindent\makebox[0.5cm][l]{\color{leftbarcolor}\rule{0.5cm}{1pt}} % Short horizontal bar
     \par
@@ -78,6 +161,19 @@
 }{
     \end{adjustwidth}
     \medskip
+}
+
+% indentenvironment for use directly below a heading: no page break between them
+\newenvironment{ln@titledindent}[1][\parindent]{%
+    \par
+    \edef\ln@restorepenalty{\@beginparpenalty\the\@beginparpenalty\relax}%
+    \@beginparpenalty\@M
+    \indentenvironment[#1]%
+    \ln@restorepenalty
+    \let\ln@label\label
+    \def\label##1{\ln@label{##1}\ifvmode\if@inlabel\nobreak\fi\fi}%
+}{%
+    \endindentenvironment
 }
 
 % Theorem environment
@@ -99,22 +195,18 @@
     \end{theoremlike}
 }
 
-\newenvironment{corollary}[1][] 
+\newenvironment{corollary}[1][]
 {
-    \refstepcounter{corollary}
+    \ln@refstepcounter{corollary}%
     \par\medskip
-    \noindent
-    \underline{\textbf{Corollary \thecorollary}\ifstrempty{#1}{}{ (#1)}:}
-    \ifstrempty{#1}{}{\vspace{0.2em}}
-
-    \def\theoremtype{Corollary}
-    \protected@edef\@currentlabelname{\theoremtype\LABELSEP#1}
-
-    \begin{leftbartext} % Add a black bar on the left
+    \def\theoremtype{Corollary}%
+    \protected@edef\@currentlabelname{\theoremtype\LABELSEP#1}%
+    \edef\ln@number{\thecorollary}%
+    \begin{ln@titledbar}{Corollary \ln@number}{#1}%
         \noindent
 }
 {
-    \end{leftbartext}
+    \end{ln@titledbar}
 }
 
 % The symbol to use to end a proof. use \renewcommand to change the symbol.
@@ -124,53 +216,52 @@
 \newenvironment{proof}[1][]
 {
     \par\medskip
-    \noindent
-    \underline{\textbf{Proof}\ifstrempty{#1}{}{ (#1)}:}
-    \ifstrempty{#1}{}{\vspace{0.2em}} % Might not need
-    \begin{leftbartext} % Add a black bar on the left
+    \def\ln@anchor{}% Proofs are not numbered, so have no link target
+    \begin{ln@titledbar}{Proof}{#1}%
         \noindent
 }
 {
     \hfill\proofend
-    \end{leftbartext}
+    \end{ln@titledbar}
 }
 
 \newenvironment{example}[1][]{
-    \refstepcounter{example}
     \par\medskip
     \noindent
+    \refstepcounter{example}%
     \underline{\textbf{Example \theexample}\ifstrempty{#1}{}{ (#1)}:}
     \def\theoremtype{Example}
     \protected@edef\@currentlabelname{\theoremtype\LABELSEP#1}
-    \begin{indentenvironment}
+    \begin{ln@titledindent}
 }{
-    \end{indentenvironment}
+    \end{ln@titledindent}
     \par
 }
 \newenvironment{definition}[1]{
-    \refstepcounter{definition}
     \par\medskip
     \noindent
+    \refstepcounter{definition}%
     \underline{\textbf{Definition \thedefinition} (#1):}
     \def\theoremtype{Definition}
     \protected@edef\@currentlabelname{\theoremtype\LABELSEP#1}
-    \begin{indentenvironment}
+    \begin{ln@titledindent}
 }{
-    \end{indentenvironment}
+    \end{ln@titledindent}
     \par
 }
 \newenvironment{warning}{
     \par\medskip
     \noindent
     \underline{\textbf{Warning!}}
-    \begin{indentenvironment}
+    \begin{ln@titledindent}
 }{
-    \end{indentenvironment}
+    \end{ln@titledindent}
     \par
 }
 \newenvironment{examples}[2][]{
     \begin{example}[#1]
         #2
+        \ln@keepwithlist
         \begin{list}
             {(\roman{subexample})} % Labelling format
             {\usecounter{subexample}} % Define the counter
@@ -189,43 +280,45 @@
     \end{proposition}
 }
 \newenvironment{case}[1]{
-    \par\noindent
+    \ln@parkeepempty\noindent
     \refstepcounter{case}
     \underline{\textbf{Case \Roman{case}}: #1}
-    \begin{indentenvironment}[2em]
+    \begin{ln@titledindent}[2em]
 }{
-    \end{indentenvironment}
+    \end{ln@titledindent}
     \par
 }
 
 \newenvironment{proofdirection}[2] { % #1 is the arrow in maths mode, e.g. $\Rightarrow, #2 is assumption.
-    \par\noindent
+    \ln@parkeepempty\noindent
     \underline{(#1): #2}
-    \begin{indentenvironment}[2em]
+    \begin{ln@titledindent}[2em]
 }{
-    \end{indentenvironment}
+    \end{ln@titledindent}
 }
 
 \newenvironment{subproof}[1] {
-    \par\noindent
+    \ln@parkeepempty\noindent
     \underline{\textbf{Claim:} #1}
-    \par\noindent
+    \par\nobreak\noindent
     \underline{\textbf{Proof:}}
-    \begin{indentenvironment}[2em]
+    \begin{ln@titledindent}[2em]
 }{
-    \end{indentenvironment}
+    \end{ln@titledindent}
 }
 
 \newenvironment{remark}{
     \par\medskip\noindent
     \underline{\textbf{Remark:}}
-    \begin{indentenvironment}
+    \begin{ln@titledindent}
 }{
-    \end{indentenvironment}
+    \end{ln@titledindent}
 }
 \newenvironment{remarks}{
     \underline{\textbf{Remarks:}}
     \setcounter{remark}{0}
+    \par
+    \ln@keepwithlist % No page break between the heading and the list
     \begin{list}
         {(\roman{remark})}
         {\usecounter{remark}}
@@ -243,11 +336,11 @@
 {
     Proceed by induction.\par\noindent
     \underline{\textbf{Base case} (#1):}
-    \begin{indentenvironment}#2\end{indentenvironment}
+    \begin{ln@titledindent}#2\end{ln@titledindent}
     \underline{\textbf{Assume} true for #3\ifstrempty{#4}{.}{:}}
-    \ifstrempty{#4}{\par\noindent}{\begin{indentenvironment}#4\end{indentenvironment}}
+    \ifstrempty{#4}{\par\noindent}{\begin{ln@titledindent}#4\end{ln@titledindent}}
     \underline{\textbf{RTP} true for #5:}
-    \begin{indentenvironment}#6\end{indentenvironment}
+    \begin{ln@titledindent}#6\end{ln@titledindent}
 }
 
 \newcommand{\nonexaminablesection}[1] {
